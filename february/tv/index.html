@@ -1,0 +1,217 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet"><title>February TV: What You Love About Chiropractic (design preview)</title><link rel="stylesheet" href="../../assets/styles.css">
+<style>
+html,body{height:100%;overflow:hidden;background:#4A2033}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;background:radial-gradient(ellipse at 50% 70%,#FFF7F8 0%,#FDE8EE 55%,#F8D5E0 100%);overflow:hidden}
+.tvbanner{position:absolute;top:0;left:0;right:0;height:44px;background:#F59E0B;color:#1f1300;font:800 22px/44px var(--font-body);text-align:center;letter-spacing:.03em;z-index:5}
+.tvhead{position:absolute;top:44px;left:0;right:0;height:150px;display:flex;align-items:center;padding:0 64px;gap:40px;background:#fff;border-bottom:6px solid var(--primary);z-index:4}
+.tvhead img{height:110px}
+.tvhead .t{flex:1}
+.tvhead small{font:800 24px var(--font-body);color:var(--primary);text-transform:uppercase;letter-spacing:.12em}
+.tvhead h1{font:800 50px/1.1 var(--font-heading);color:var(--primary-dark);margin-top:4px}
+.count{text-align:right;font:700 24px var(--font-body);color:var(--slate)}
+.count b{display:block;font:800 72px/1 var(--font-heading);color:var(--primary)}
+#flock{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:960px 1040px;transition:transform .7s ease}
+#board{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:1}
+#hog{position:absolute;z-index:2;pointer-events:none;filter:drop-shadow(0 16px 18px rgba(80,20,40,.22))}
+.heart{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 8px 10px rgba(80,20,40,.28))}
+.heart .vane{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+.heart .words{position:absolute;left:50%;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font:800 26px/1.08 var(--font-heading);text-shadow:0 2px 4px rgba(0,0,0,.35);padding:0}
+.heart .words span{display:block;max-width:100%}
+.heart .words img{max-width:100%;max-height:100%;background:transparent;padding:0;filter:brightness(0) invert(1)}
+.heart.new{animation:grow 1.2s ease-out both}
+.heart.new{filter:drop-shadow(0 0 6px rgba(255,180,200,1)) drop-shadow(0 0 22px rgba(255,80,130,.9))}
+@keyframes grow{0%{scale:.1;opacity:0}70%{scale:1.06;opacity:1}100%{scale:1;opacity:1}}
+.foot{position:absolute;left:60px;bottom:40px;width:520px;display:flex;align-items:center;gap:24px;color:var(--primary-dark);z-index:3}
+.qr{width:120px;height:120px;border-radius:14px;background:#fff;border:4px dashed var(--primary-light);display:grid;place-items:center;font:800 18px/1.2 var(--font-body);color:var(--primary);text-align:center;flex:none}
+.foot b{font:800 40px var(--font-heading);display:block}
+.foot span{font:600 26px var(--font-body);color:var(--slate)}
+#fs{position:fixed;right:14px;bottom:14px;z-index:9;opacity:.75}
+</style></head><body>
+<div id="stage">
+<div class="tvbanner">Design preview, not live. Sample notes only.</div>
+<header class="tvhead"><img src="https://www.afctricities.com/wp-content/uploads/2026/04/Advanced-Family-Chiropractic-Logo-v1.png" alt="Advanced Family Chiropractic logo"><div class="t"><small>February</small><h1>What You Love About Chiropractic</h1></div><div class="count"><b id="num">0</b><span id="unit">hearts</span></div></header>
+<div id="flock">
+<div id="board" aria-label="February heart board"></div>
+<img id="hog" src="../../assets/hedgehog.png" alt="Hedgehog holding a heart garland" width="560" height="584">
+</div>
+<div class="foot"><div class="qr">QR code<br>goes here</div><div><b>Add your note!</b><span>Scan the code or ask for the office iPad.</span></div></div>
+</div>
+<button class="btn small ghost" id="fs">Full screen</button>
+<script src="../../assets/app.js"></script>
+<script>
+(function(){
+var board=document.getElementById('board'),flock=document.getElementById('flock'),hog=document.getElementById('hog'),E=AFC.esc;
+var COLORS=['#BE185D','#E11D48','#9F1239','#DB2777','#B91C1C','#9D174D','#BE123C','#C2255C','#A1123A','#E0457B','#881337','#B4234A'];
+/* Same layered rings as the November turkey tail: short front ring, each ring behind longer, a new ring only when the one in front is full. Hearts use that layout, with the hedgehog in front the way the turkey body sits in front of the feathers. */
+var PX=960,PY=820,ORIGIN_X=960,ORIGIN_Y=1040;
+var RING={first:580,step:210,spread:78,head:260};
+var SAFE={top:214,left:36,right:1884,bottom:1070};
+var HOG={left:680,top:450,w:560,h:584};
+var seen=null;
+var demo=null;try{var q=new URLSearchParams(location.search).get('demo');if(q!==null)demo=parseInt(q,10)||0;}catch(e){}
+var DEMO_TEXT=['The friendly hello every visit','Feeling cared for','A calm and welcoming office','Time set aside just for me','Kind people at the front desk','Being listened to','How gentle each visit feels','A team that knows our family','Leaving with a smile','Easy to get an appointment','Care that fits our schedule','The kids feel at home here','They explain things clearly','A place that feels like family','Everyone remembers us','Visits that do not feel rushed','A team we trust','They check in on us','Feeling hopeful when we leave','Care that is easy to understand'];
+hog.style.left=HOG.left+'px';hog.style.top=HOG.top+'px';hog.style.width=HOG.w+'px';hog.style.height=HOG.h+'px';
+function inkImage(text){
+ var o=document.createElement('canvas');o.width=520;o.height=200;
+ var x=o.getContext('2d');x.fillStyle='#0E465B';x.font='600 64px Caveat, cursive';
+ var lines=[text];
+ if(x.measureText(text).width>480){var w=text.split(' '),best=1,bd=1e9;for(var i=1;i<w.length;i++){var d=Math.abs(x.measureText(w.slice(0,i).join(' ')).width-x.measureText(w.slice(i).join(' ')).width);if(d<bd){bd=d;best=i;}}lines=[w.slice(0,best).join(' '),w.slice(best).join(' ')];}
+ var fs=lines.length>1?64:72;do{x.font='600 '+fs+'px Caveat, cursive';fs-=3;}while(Math.max.apply(null,lines.map(function(l){return x.measureText(l).width;}))>490&&fs>22);
+ x.textAlign='center';x.textBaseline='middle';
+ x.strokeStyle='#0E465B';x.lineWidth=4;x.lineJoin='round';
+ if(lines.length>1){x.strokeText(lines[0],260,62);x.fillText(lines[0],260,62);x.strokeText(lines[1],260,138);x.fillText(lines[1],260,138);}else{x.strokeText(text,260,100);x.fillText(text,260,100);}
+ return o.toDataURL('image/png');
+}
+var inkMemo={};
+function demoNotes(n){
+ var out=[];
+ for(var i=0;i<n;i++){
+  var label=DEMO_TEXT[i%DEMO_TEXT.length];
+  var ink=(i%5===1);
+  var note={id:'d'+i,status:'approved',sample:true,ts:i};
+  if(ink){if(!inkMemo[label])inkMemo[label]=inkImage(label);note.type='ink';note.img=inkMemo[label];note.text='';}
+  else{note.type='text';note.text=label;}
+  out.push(note);
+ }
+ return out;
+}
+function approved(){
+ if(demo!==null)return demoNotes(demo);
+ var extra=AFC.all().filter(function(n){return !n.sample&&n.status==='approved';}).sort(function(a,b){return (a.approvedTs||a.ts)-(b.approvedTs||b.ts);});
+ return demoNotes(6).concat(extra);
+}
+function words(n){
+ if(n.type==='ink')return '<img src="'+n.img+'" alt="Handwritten note">';
+ return '<span>'+E(n.text||'')+'</span>';
+}
+function ringInfo(k){
+ var len=RING.first+k*RING.step,radius=len-RING.head*0.45,span=2*RING.spread*Math.PI/180;
+ var count=Math.max(5,Math.floor((span*radius)/210));
+ return {len:len,count:count,stepRad:span/count};
+}
+function weight(n){
+ if(n.type==='ink')return 1;
+ var c=(n.text||'').length;return Math.max(0.85,Math.min(1.25,c/36));
+}
+function layout(list){
+ var slots=[],k=0,i=0,n=list.length;
+ while(i<n&&k<12){
+  var r=ringInfo(k),grp=[],sum=0;
+  while(i<n){var wt=weight(list[i]);if(grp.length&&sum+wt>r.count+0.001)break;grp.push(wt);sum+=wt;i++;}
+  var m=grp.length,order=[],j;
+  for(j=(m-1)%2?m-1:m-2;j>=1;j-=2)order.push(j);
+  order.push(0);
+  for(j=2;j<m;j+=2)order.push(j);
+  var pos=-sum*r.stepRad/2,ang=new Array(m),wid=new Array(m);
+  order.forEach(function(idx){var wr=grp[idx]*r.stepRad;ang[idx]=(pos+wr/2)*180/Math.PI;wid[idx]=wr;pos+=wr;});
+  for(j=0;j<m;j++){
+   var chord=r.len*wid[j];
+   var hw=Math.max(150,Math.min(240,chord*0.82));
+   slots.push({angle:Math.round(ang[j]*100)/100,len:r.len,w:hw,head:RING.head,layer:k});
+  }
+  k++;
+ }
+ return slots;
+}
+function heartPath(sl){
+ var w=sl.w,h=sl.head;
+ function x(p){return (p/100)*w;}
+ function y(p){return (p/100)*h;}
+ return 'M'+x(50)+' '+y(92)
+  +'C'+x(18)+' '+y(68)+' '+x(4)+' '+y(48)+' '+x(4)+' '+y(32)
+  +'C'+x(4)+' '+y(14)+' '+x(18)+' '+y(4)+' '+x(34)+' '+y(4)
+  +'C'+x(42)+' '+y(4)+' '+x(47)+' '+y(10)+' '+x(50)+' '+y(18)
+  +'C'+x(53)+' '+y(10)+' '+x(58)+' '+y(4)+' '+x(66)+' '+y(4)
+  +'C'+x(82)+' '+y(4)+' '+x(96)+' '+y(14)+' '+x(96)+' '+y(32)
+  +'C'+x(96)+' '+y(48)+' '+x(82)+' '+y(68)+' '+x(50)+' '+y(92)+'Z';
+}
+function outline(sl){
+ var w=sl.w,L=sl.len,h=sl.head,local=[
+  [h*0.04,0],[h*0.2,-w*0.46],[h*0.48,-w*0.46],[h*0.92,0],[h*0.48,w*0.46],[h*0.2,w*0.46]
+ ];
+ var rad=sl.angle*Math.PI/180,cs=Math.cos(rad),sn=Math.sin(rad);
+ return local.map(function(p){var ly=p[0]-L,lx=p[1];return {x:PX+lx*cs-ly*sn,y:PY+lx*sn+ly*cs};});
+}
+function hogPoints(){
+ var l=HOG.left,t=HOG.top,r=l+HOG.w,b=t+HOG.h,cx=(l+r)/2;
+ return [{x:cx,y:t},{x:l+40,y:t+80},{x:r-40,y:t+80},{x:l,y:(t+b)/2},{x:r,y:(t+b)/2},{x:l+70,y:b},{x:r-70,y:b},{x:cx,y:b}];
+}
+function fitScale(slots){
+ var pts=hogPoints();
+ slots.forEach(function(sl){pts=pts.concat(outline(sl));});
+ var ft=document.querySelector('.foot'),m=24,box={l:ft.offsetLeft-m,t:ft.offsetTop-m,r:ft.offsetLeft+ft.offsetWidth+m,b:ft.offsetTop+ft.offsetHeight+m};
+ function ok(s){
+  for(var i=0;i<pts.length;i++){
+   var x=ORIGIN_X+(pts[i].x-ORIGIN_X)*s,y=ORIGIN_Y+(pts[i].y-ORIGIN_Y)*s;
+   if(x<SAFE.left||x>SAFE.right||y<SAFE.top||y>SAFE.bottom)return false;
+   if(x>box.l&&x<box.r&&y>box.t&&y<box.b)return false;
+  }
+  return true;
+ }
+ if(ok(1))return 1;
+ var lo=0.2,hi=1;
+ for(var j=0;j<24;j++){var mid=(lo+hi)/2;if(ok(mid))lo=mid;else hi=mid;}
+ return Math.floor(lo*1000)/1000;
+}
+function fitText(wd,tw,th){
+ var sp=wd.querySelector('span');if(!sp)return;
+ var fs=28;sp.style.fontSize=fs+'px';
+ while(fs>10&&(sp.offsetHeight>th||sp.scrollWidth>tw)){fs-=1;sp.style.fontSize=fs+'px';}
+}
+var inkCache={};
+function trimInk(img,key){
+ if(inkCache[key]){img.src=inkCache[key];return;}
+ var src=img.getAttribute('src'),im=new Image();
+ im.onload=function(){
+  try{
+   var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;var x=c.getContext('2d');x.drawImage(im,0,0);
+   var d=x.getImageData(0,0,c.width,c.height).data,minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+   for(var yy=0;yy<c.height;yy++)for(var xx=0;xx<c.width;xx++){var o=(yy*c.width+xx)*4;if(d[o+3]>20&&(d[o]<235||d[o+1]<235||d[o+2]<235)){if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;}}
+   if(maxX<0)return;
+   var pad=6;minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(c.width-1,maxX+pad);maxY=Math.min(c.height-1,maxY+pad);
+   var o2=document.createElement('canvas');o2.width=maxX-minX+1;o2.height=maxY-minY+1;
+   o2.getContext('2d').drawImage(c,minX,minY,o2.width,o2.height,0,0,o2.width,o2.height);
+   inkCache[key]=o2.toDataURL('image/png');img.src=inkCache[key];
+  }catch(e){}
+ };
+ im.src=src;
+}
+function drawHearts(list,newId){
+ board.innerHTML='';
+ var slots=layout(list);
+ var sc=fitScale(slots);flock.style.transform='scale('+sc+')';
+ board.setAttribute('data-rings',slots.length?String(slots[slots.length-1].layer+1):'0');
+ board.setAttribute('data-scale',sc);
+ board.setAttribute('data-count',list.length);
+ list.forEach(function(n,i){
+  var sl=slots[i];if(!sl)return;
+  var a=sl.angle,len=sl.len,w=sl.w;
+  var f=document.createElement('div');
+  f.className='heart'+(n.id===newId?' new':'');
+  f.style.cssText='left:'+(PX-w/2)+'px;top:'+(PY-len)+'px;width:'+w+'px;height:'+len+'px;z-index:'+(50-sl.layer)+';transform:rotate('+a+'deg)';
+  var tw=Math.floor(sl.w*0.62),th=Math.floor(sl.head*0.40),cy=sl.head*0.46;
+  f.innerHTML='<div class="vane" style="background:'+COLORS[i%COLORS.length]+';clip-path:path(\''+heartPath(sl)+'\')"><div class="words" style="width:'+tw+'px;height:'+th+'px;margin-left:'+(-tw/2)+'px;top:'+(cy-th/2)+'px;transform:rotate('+(-a)+'deg)">'+words(n)+'</div></div>';
+  board.appendChild(f);
+  var wd=f.querySelector('.words');fitText(wd,tw,th);
+  var im=wd.querySelector('img');if(im)trimInk(im,n.id+':'+(n.img||'').length);
+ });
+}
+function render(newId){
+ var list=approved();
+ document.getElementById('num').textContent=list.length;
+ document.getElementById('unit').textContent=list.length===1?'heart':'hearts';
+ drawHearts(list,newId);
+}
+function changed(){
+ var ids=approved().map(function(n){return n.id;});var newId=null;
+ if(seen){ids.forEach(function(id){if(seen.indexOf(id)<0)newId=id;});}
+ seen=ids;render(newId);
+}
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('stage').style.transform='translate(-50%,-50%) scale('+s+')';}
+window.addEventListener('resize',fit);fit();
+document.getElementById('fs').onclick=function(){if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();};
+var hideT;document.addEventListener('mousemove',function(){var b=document.getElementById('fs');b.style.display='';clearTimeout(hideT);hideT=setTimeout(function(){b.style.display='none';},3000);});
+function start(){AFC.onChange(changed);changed();}
+if(document.fonts&&document.fonts.ready)Promise.all([document.fonts.ready,document.fonts.load('600 64px Caveat')]).then(start,start);else start();
+})();
+</script></body></html>
