@@ -1,14 +1,10 @@
-# AFC Tri-Cities thankful board: design preview
+# AFC Tri-Cities thankful board
 
-Design preview, not live. Clickable mockup only (client side, localStorage + BroadcastChannel). No forms post anywhere, no backend. Pages are noindex and robots.txt disallows all.
+Live at https://board.afctricities.com/ (noindex, robots.txt disallows all, not in a sitemap, not linked from afctricities.com).
 
-- index.html: hub
-- patient/: handwriting pad + type instead
-- staff/: approve / edit / decline, monthly theme switcher
-- tv/: 1920x1080 display, turkey feathers fill as notes are approved
+- `/` and `/tv/` February "What You Love About Chiropractic" hedgehog board. The TV shows approved notes only.
+- `/patient/` patients add a note. No login.
+- `/staff/` Approve, Edit, or Decline. Nothing reaches the TV until it is approved.
+- `/november/tv/` November turkey board, unchanged.
 
-Sample notes are labeled "Sample" and are not from real patients.
-
-TV view (Nov 24, 2026): opens showing the turkey with the 6 sample notes as feathers, each with its words on the feather, and the count in the header. Each note staff approves adds another feather. Add ?demo=N to /tv/ to preview N sample feathers without changing saved notes; ?demo=0 shows the turkey alone.
-
-February view (Dec 1, 2026): /february/tv/ is a separate preview. The theme is "What You Love About Chiropractic." Sample notes are hearts in the same layered rings as the turkey feathers, with the writing on the heart, and the hedgehog sits in front the way the turkey body does. The "Add your note!" box and QR spot stay clear. ?demo=N and ?demo=0 work the same way. The November /tv/ page is unchanged.
+Notes are saved to one shared list so the iPad, the staff computer, and the TV stay in sync. `?demo=N` on the February TV still draws N sample hearts without saving them.

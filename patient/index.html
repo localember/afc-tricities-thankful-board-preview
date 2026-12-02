@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet"><title>Share what you are thankful for: AFC Tri-Cities (design preview)</title><link rel="stylesheet" href="../assets/styles.css">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet"><title>What do you love about chiropractic? | Advanced Family Chiropractic</title><link rel="stylesheet" href="../assets/styles.css">
 <style>
 body{background:linear-gradient(180deg,var(--primary-glow),#fff 60%);min-height:100vh}
 .wrap{max-width:760px;margin:0 auto;padding:22px 16px 40px}
@@ -27,17 +27,17 @@ textarea:focus{outline:none;border-color:var(--primary)}
 [hidden]{display:none!important}
 @media (min-width:700px){.panel{padding:24px}.wrap{padding-top:34px}}
 </style></head><body>
-<div class="preview-banner">Design preview, not live. Notes stay in this browser only.</div>
 <main class="wrap">
 <img class="logo" src="https://www.afctricities.com/wp-content/uploads/2026/04/Advanced-Family-Chiropractic-Logo-v1.png" alt="Advanced Family Chiropractic logo">
 <div id="compose">
-<div class="q"><span class="badge" id="month">November thankful board</span><h1 id="question">Why are you thankful for chiropractic?</h1><p>Your note may become a feather on our waiting room turkey.</p></div>
+<div class="q"><span class="badge" id="month">February</span><h1 id="question">What do you love about chiropractic?</h1><p>Your note may become a heart on our waiting room board.</p></div>
 <section class="panel card">
 <div class="tabs" role="group" aria-label="How would you like to answer?"><button id="tabWrite" aria-pressed="true">&#9997; Write it</button><button id="tabType" aria-pressed="false">Type instead</button></div>
 <div id="writeBox"><div class="pad"><canvas id="pad" aria-label="Handwriting pad"></canvas><div class="hint" id="hint">Write here with your finger or a stylus</div></div>
 <div class="tools"><button class="btn ghost small" id="undo">Undo</button><button class="btn ghost small" id="clear">Clear</button></div></div>
 <div id="typeBox" hidden><label for="txt" class="muted" style="display:block;margin-bottom:6px;font-weight:600">Your note</label><textarea id="txt" maxlength="120" placeholder="I am thankful for..."></textarea><div class="count"><span id="cnt">0</span> / 120</div></div>
 <p class="note">Please leave out names and health details. Our team reads every note before it appears on the TV. No login needed.</p>
+<p class="note" id="err" hidden style="color:#B42318;font-weight:700">We could not save your note. Please try again, or tell the front desk.</p>
 <button class="btn submit" id="submit" disabled>Submit my note</button>
 </section></div>
 <section id="thanks" class="thanks card" hidden>
@@ -45,10 +45,9 @@ textarea:focus{outline:none;border-color:var(--primary)}
 <h2>Thank you!</h2><p>Your note is on its way to our team. Once approved, it will join the board in our waiting room.</p>
 <button class="btn" id="again" style="margin-top:14px">Add another note</button></section>
 </main>
-<script src="../assets/app.js"></script>
+<script src="../assets/live.js"></script>
 <script>
 (function(){
-var th=AFC.theme();document.getElementById('question').textContent=th.question;document.getElementById('month').textContent=th.month+' thankful board';
 var c=document.getElementById('pad'),ctx=c.getContext('2d'),strokes=[],cur=null,mode='write';
 function size(){var r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);draw();}
 function draw(){var r=c.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0E465B';ctx.lineWidth=4;
@@ -65,12 +64,15 @@ function setMode(m){mode=m;document.getElementById('tabWrite').setAttribute('ari
 document.getElementById('writeBox').hidden=m!=='write';document.getElementById('typeBox').hidden=m!=='type';if(m==='write')size();else txt.focus();check();}
 document.getElementById('tabWrite').onclick=function(){setMode('write');};document.getElementById('tabType').onclick=function(){setMode('type');};
 function check(){document.getElementById('submit').disabled=mode==='write'?strokes.length===0:txt.value.trim().length<2;}
+function shrink(dataUrl,max){return new Promise(function(resolve,reject){var im=new Image();im.onload=function(){var w=im.width,h=im.height,s=Math.min(1,max/Math.max(w,h,1));var o=document.createElement('canvas');o.width=Math.max(1,Math.round(w*s));o.height=Math.max(1,Math.round(h*s));o.getContext('2d').drawImage(im,0,0,o.width,o.height);resolve(o.toDataURL('image/png'));};im.onerror=function(){reject(new Error('img'));};im.src=dataUrl;});}
 document.getElementById('submit').onclick=function(){
- if(mode==='write'){var out=document.createElement('canvas'),r=c.getBoundingClientRect();out.width=r.width;out.height=r.height;var o=out.getContext('2d');o.drawImage(c,0,0,r.width,r.height);AFC.add({type:'ink',img:out.toDataURL('image/png'),text:''});}
- else AFC.add({type:'text',text:txt.value.trim()});
- strokes=[];txt.value='';document.getElementById('cnt').textContent='0';document.getElementById('compose').hidden=true;document.getElementById('thanks').hidden=false;window.scrollTo(0,0);};
-document.getElementById('again').onclick=function(){document.getElementById('thanks').hidden=true;document.getElementById('compose').hidden=false;setMode(mode);};
+ var btn=this,err=document.getElementById('err');err.hidden=true;btn.disabled=true;
+ var pending;
+ if(mode==='write'){var out=document.createElement('canvas'),r=c.getBoundingClientRect();out.width=Math.max(1,r.width);out.height=Math.max(1,r.height);out.getContext('2d').drawImage(c,0,0,out.width,out.height);pending=shrink(out.toDataURL('image/png'),480).then(function(img){return img.length>180000?shrink(img,320):img;}).then(function(img){return Live.add({type:'ink',img:img,text:''});});}
+ else pending=Promise.resolve().then(function(){return Live.add({type:'text',text:txt.value.trim()});});
+ pending.then(function(){strokes=[];txt.value='';document.getElementById('cnt').textContent='0';document.getElementById('compose').hidden=true;document.getElementById('thanks').hidden=false;window.scrollTo(0,0);}).catch(function(){btn.disabled=false;err.hidden=false;check();});
+};
+document.getElementById('again').onclick=function(){document.getElementById('thanks').hidden=true;document.getElementById('compose').hidden=false;document.getElementById('err').hidden=true;setMode(mode);};
 window.addEventListener('resize',size);size();
-window.AFCPatient={sampleInk:function(t){var r=c.getBoundingClientRect(),o=document.createElement('canvas');o.width=r.width;o.height=r.height;var x=o.getContext('2d');x.fillStyle='#0E465B';var fs=Math.round(r.height/3.4);do{x.font='600 '+fs+'px Caveat, cursive';fs-=4;}while(x.measureText(t).width>r.width*0.86&&fs>16);x.textAlign='center';x.textBaseline='middle';x.fillText(t,r.width/2,r.height/2);return AFC.add({type:'ink',img:o.toDataURL('image/png'),text:''});},type:function(t){setMode('type');txt.value=t;txt.oninput();},scribble:function(){setMode('write');var r=c.getBoundingClientRect();var s=[];for(var i=0;i<60;i++)s.push([30+i*(r.width-60)/60,r.height/2+Math.sin(i/3)*30]);strokes.push(s);draw();}};
 })();
 </script></body></html>
